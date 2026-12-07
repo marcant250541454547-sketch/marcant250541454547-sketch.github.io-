@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calendario de Adviento</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --g: #14532d;
+      --g2: #0e3d21;
+      --gold: #f2c14e;
+      --ink: #2b1d14;
+      --paper: #fbf6ea;
+      --red: #d61f3a;
+      --serif: 'Fraunces', Georgia, serif;
+      --sans: 'Inter', system-ui, sans-serif;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: inherit;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--g) radial-gradient(rgba(255, 255, 255, .22) 1.5px, transparent 1.6px) 0 0 / 26px 26px;
+      color: #fff;
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    h1, h2 {
+      font-family: var(--serif);
+      margin: 0;
+    }
+
+    .eyebrow {
+      font-size: .72rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Pantalla inicial con puerta animada */
+    #intro {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 18px;
+    }
+
+    #intro h1 {
+      font-size: clamp(1.9rem, 6vw, 3rem);
+      max-width: 15ch;
+      line-height: 1.12;
+    }
+
+    .door {
+      width: 150px;
+      height: 210px;
+      border: 0;
+      cursor: pointer;
+      background: var(--red);
+      border-radius: 75px 75px 4px 4px;
+      box-shadow: 0 0 0 8px var(--paper), 0 18px 30px rgba(0, 0, 0, .45);
+      position: relative;
+      transition: transform .3s;
+      margin: 12px 0;
+    }
+
+    .door:hover {
+      transform: scale(1.04);
+    }
+
+    .door::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 30px;
+      width: 60px;
+      height: 60px;
+      margin-left: -30px;
+      border: 9px solid #1f7a3f;
+      border-radius: 50%;
+      border-top-color: #2c9a52;
+    }
+
+    .door::after {
+      content: "";
+      position: absolute;
+      right: 16px;
+      top: 110px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .door.open {
+      animation: op .7s forwards;
+    }
+
+    @keyframes op {
+      to {
+        transform: perspective(500px) rotateY(-70deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    .hint {
+      font-size: .78rem;
+      opacity: .7;
+    }
+
+    /* Vista principal del calendario */
+    #cal {
+      display: none;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    #cal h2 {
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      border-bottom: 1px solid rgba(255, 255, 255, .2);
+      padding-bottom: 12px;
+      margin: 6px 0 14px;
+    }
+
+    .tip {
+      font-size: .8rem;
+      background: rgba(0, 0, 0, .35);
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: clamp(72px, 19vw, 104px);
+      grid-auto-flow: dense;
+      gap: 8px;
+    }
+
+    .gift {
+      position: relative;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--b);
+      color: var(--n);
+      font: 800 1.35rem var(--serif);
+      text-align: right;
+      padding: 0 10px 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, .35);
+      transition: transform .2s;
+      background-image: linear-gradient(var(--r), var(--r)), linear-gradient(var(--r), var(--r));
+      background-size: 100% 14%, 14% 100%;
+      background-position: 0 38%, 38% 0;
+      background-repeat: no-repeat;
+      overflow: hidden;
+    }
+
+    .gift:hover {
+      transform: translateY(-3px);
+    }
+
+    .gift.w {
+      grid-column: span 2;
+    }
+
+    .gift.t {
+      grid-row: span 2;
+    }
+
+    .gift.b {
+      grid-column: span 2;
+      grid-row: span 2;
+      font-size: 2.2rem;
+    }
+
+    .gift span {
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 0 4px var(--b);
+    }
+
+    .gift small {
+      position: absolute;
+      left: 8px;
+      bottom: 6px;
+      font: 600 .6rem var(--sans);
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .gift.lock {
+      filter: saturate(.55) brightness(.8);
+    }
+
+    .gift.hoy {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Modal con sobre y tarjeta animada */
+    #modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 25, 12, .85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 20px;
+      overflow: auto;
+    }
+
+    #modal.on {
+      display: flex;
+    }
+
+    .wrap {
+      position: relative;
+      width: min(320px, 100%);
+      text-align: center;
+    }
+
+    .env {
+      position: relative;
+      height: 210px;
+      margin-top: 150px;
+    }
+
+    .card {
+      position: absolute;
+      left: 9%;
+      right: 9%;
+      bottom: 30px;
+      height: 250px;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 8px;
+      border: 2px dashed #cdbfa4;
+      padding: 22px 14px;
+      animation: up .9s .2s both cubic-bezier(.2, .8, .2, 1);
+      z-index: 1;
+    }
+
+    @keyframes up {
+      from {
+        transform: translateY(120px);
+      }
+      to {
+        transform: none;
+      }
+    }
+
+    .card .eyebrow {
+      color: #8a6d3b;
+    }
+
+    .card h3 {
+      font: 800 1.5rem / 1.15 var(--serif);
+      margin: 10px 0;
+    }
+
+    .card em {
+      font: italic 600 1.05rem var(--serif);
+      color: var(--red);
+      display: block;
+    }
+
+    .card p {
+      font-size: .74rem;
+      opacity: .65;
+      margin: 12px 0 0;
+    }
+
+    .card.foto,
+    .card.alta {
+      height: 330px;
+    }
+
+    .card img {
+      display: none;
+      width: 128px;
+      height: 128px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin: 0 auto 8px;
+      box-shadow: 0 3px 8px #0004;
+    }
+
+    .card.foto img {
+      display: block;
+    }
+
+    .front {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(#e4254a, #c8142f);
+      clip-path: polygon(0 25%, 50% 62%, 100% 25%, 100% 100%, 0 100%);
+      border-radius: 0 0 10px 10px;
+    }
+
+    .back {
+      position: absolute;
+      inset: 0;
+      background: #b3112a;
+      border-radius: 10px;
+      z-index: 0;
+    }
+
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 58%;
+      margin-left: -16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gold);
+      z-index: 3;
+      font: 800 .9rem / 32px var(--serif);
+      color: #7a5200;
+    }
+
+    .x {
+      position: absolute;
+      right: 0;
+      top: -6px;
+      background: rgba(255, 255, 255, .15);
+      border: 0;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .back-btn {
+      margin-top: 18px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font: 600 .85rem var(--sans);
+      cursor: pointer;
+    }
+
+    /* Notificación toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      background: #000c;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: .85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+      z-index: 30;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    #toast.on {
+      opacity: 1;
+    }
+
+    /* Controles flotantes de audio */
+    #audio {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      right: 12px;
+      z-index: 40;
+      background: rgba(0, 0, 0, .45);
+      border-radius: 21px;
+      padding-right: 14px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #mute {
+      background: none;
+      border: 0;
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    #vol {
+      width: 90px;
+      accent-color: #f2c14e;
+      cursor: pointer;
+    }
+
+    /* Crédito discreto en la esquina inferior derecha */
+    .credit {
+      position: fixed;
+      right: 14px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 35;
+      font-size: .7rem;
+      letter-spacing: .04em;
+      color: #fff;
+      opacity: .65;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Reloj de cuenta regresiva en la esquina inferior izquierda */
+    #countdown {
+      position: fixed;
+      left: 14px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 35;
+      font-size: .7rem;
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .02em;
+      color: rgba(255, 255, 255, .85);
+      background: rgba(0, 0, 0, .38);
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+      user-select: none;
+      max-width: calc(100vw - 175px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #countdown strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <!-- Controles de audio -->
+  <div id="audio">
+    <button id="mute" aria-label="Silenciar o activar música">🔊</button>
+    <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volumen">
+  </div>
+
+  <!-- Portada con puerta interactiva -->
+  <section id="intro">
+    <div class="eyebrow" id="rango"></div>
+    <h1 id="saludo"></h1>
+    <button class="door" id="door" aria-label="Abrir la puerta"></button>
+    <div class="hint">Haz clic en la puerta para abrir</div>
+  </section>
+
+  <!-- Cuadrícula del calendario -->
+  <main id="cal">
+    <div class="eyebrow" id="rango2"></div>
+    <h2 id="titulo"></h2>
+    <div class="tip">Toca la casilla de hoy para descubrir tu sorpresa. Las demás se abren en su día.</div>
+    <div id="grid"></div>
+  </main>
+
+  <!-- Modal de sorpresa -->
+  <div id="modal" role="dialog" aria-modal="true">
+    <div class="wrap">
+      <button class="x" id="cerrar" aria-label="Cerrar">✕</button>
+      <div class="env">
+        <div class="back"></div>
+        <div class="card">
+          <div class="eyebrow" id="mf"></div>
+          <h3 id="mt"></h3>
+          <img
+            id="mi"
+            alt="Hecha pa’ mí"
+            src="https://imgs.search.brave.com/hxSzaw3IJxLMScyaPC8CJvtRD1tFsJl_uoW_HNySN3Q/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pMS5z/bmRjZG4uY29tL2Fy/dHdvcmtzLWliNXNk/N0lxaDV5ZS0wLXQx/MDgweDEwODAuanBn"
+            onerror="this.src='https://placehold.co/128x128/fbf6ea/d61f3a?text=D%C3%ADa+5'"
+          >
+          <em id="ms"></em>
+          <p id="mp"></p>
+        </div>
+        <div class="front"></div>
+        <div class="seal" id="seal"></div>
+      </div>
+      <button class="back-btn" id="volver">Volver al calendario</button>
+    </div>
+  </div>
+
+  <div id="toast" aria-live="polite"></div>
+  <div id="countdown" aria-live="off"></div>
+  <div class="credit">Hecho por Marco Zelada</div>
+
+  <!-- Pistas de audio -->
+  <audio id="dedic19" preload="auto" src="https://files.catbox.moe/7yvpx6.mp3"></audio>
+  <audio id="dedic" preload="auto" src="https://files.catbox.moe/z9wopw.mp3"></audio>
+  <audio id="music" loop preload="auto" src="https://files.catbox.moe/zkekc8.mp3"></audio>
+
+  <script>
+    /* ====== CONFIGURACIÓN ====== */
+    const NOMBRE = "Condori";
+    const DE = "M";
+    const FORZAR_DIA = 24; // Cambia a null o 0 para usar la fecha real de diciembre
+
+    const SORPRESAS = {
+      3: ["Válido por un postre", "Empezamos suave"],
+      4: ["Válido por un abrazo largo", "Sin apuro"],
+      5: ["Música que te dedico", "Hecha pa’ mí · Grupo Frontera"],
+      6: ["Válido por un desayuno", "Yo cocino"],
+      7: ["Una cita sorpresa", "Tú eliges la hora"],
+      8: ["Válido para un libro", "Elige el que quieras"],
+      9: ["Noche de película", "Tú eliges"],
+      10: ["Una carta escrita a mano", "Para guardar"],
+      11: ["Válido por un café", "Donde quieras"],
+      12: ["Un paseo juntos", "Sin celular"],
+      13: ["Válido por una cena", "Yo invito"],
+      14: ["Válido para un día en la playa", "Con sol y mar"],
+      15: ["Válido por un deseo", "Dentro de lo razonable"],
+      16: ["Chocolate caliente", "Con malvaviscos"],
+      17: ["Una tarde de juegos", "Prepárate"],
+      18: ["Válido por un “sí”", "Cualquier plan"],
+      19: ["Una música de mi artista fav con una de tus artistas fav", "Milo J & Silvana Estrada"],
+      20: ["Válido para un round de comida", "Vamos a comer rico"],
+      21: ["Cena navideña a dos", "Con velitas"],
+      22: ["Una sorpresa grande", "Ya casi"],
+      23: ["Casi, casi…", "Mañana es el día"],
+      24: ["Tu regalo final", "Feliz Navidad"]
+    };
+    /* =========================== */
+
+    const $ = id => document.getElementById(id);
+
+    // Inicializa textos personalizados
+    $("rango").textContent = $("rango2").textContent = "3 al 24 de diciembre";
+    $("saludo").textContent = `Hola ${NOMBRE}, ${DE} tiene algo para ti`;
+    $("titulo").textContent = `Calendario de Adviento de ${NOMBRE}`;
+    $("seal").textContent = (NOMBRE && NOMBRE[0]) ? NOMBRE[0].toUpperCase() : "M";
+
+    const cols = [
+      ["#e8203c", "#fff"], ["#f7efe0", "#d61f3a"], ["#1f7a3f", "#fff"],
+      ["#1e3f8f", "#fff"], ["#7a1f6b", "#fff"], ["#c9791c", "#fff"],
+      ["#f3c4cf", "#2a8a4c"], ["#f6c12a", "#fff"], ["#0f5d4b", "#d61f3a"],
+      ["#6b3a22", "#fff"], ["#b41e4a", "#fff"], ["#2f9aa8", "#fff"]
+    ];
+
+    const shape = { 14: "w", 20: "w", 10: "w", 12: "w", 9: "t", 19: "t", 13: "t", 24: "b" };
+    const order = [14, 7, 19, 11, 9, 16, 3, 24, 20, 6, 22, 5, 12, 4, 21, 18, 15, 8, 23, 17, 10, 13];
+
+    // Carga estado guardado en localStorage de forma segura
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem("adv") || "{}");
+    } catch (e) {
+      saved = {};
+    }
+
+    const now = new Date();
+    const hoyN = FORZAR_DIA || (now.getMonth() === 11 ? now.getDate() : (now.getMonth() < 11 ? 0 : 99));
+    const unlocked = d => d <= hoyN;
+
+    let toastTimer = null;
+    const toast = t => {
+      const e = $("toast");
+      e.textContent = t;
+      e.classList.add("on");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => e.classList.remove("on"), 2200);
+    };
+
+    // Construye las casillas del calendario
+    order.forEach((d, i) => {
+      const [b, r] = cols[i % cols.length];
+      const ribbon = (b === "#f7efe0" || b === "#f3c4cf") ? r : "#f7efe0";
+      const g = document.createElement("button");
+      g.className = "gift " + (shape[d] || "") + (unlocked(d) ? "" : " lock") + (d === hoyN ? " hoy" : "");
+      g.style.cssText = `--b:${b};--n:${(b === "#f7efe0" || b === "#f3c4cf") ? "#2b1d14" : "#fff"};--r:${ribbon}`;
+      g.innerHTML = `<span>${d}</span>` + (saved[d] ? "<small>Abierto</small>" : "");
+      g.onclick = () => {
+        if (!unlocked(d)) return toast(`Esta casilla se abre el ${d} de diciembre`);
+        abrir(d, g);
+      };
+      $("grid").appendChild(g);
+    });
+
+    // Rangos de reproducción para dedicatorias especiales (en segundos)
+    const TRAMOS = {
+      5: { start: 37, end: 70 },
+      19: { start: 148, end: 195 }
+    };
+
+    let bgWas = false;
+    let dd = null;
+    let userMuted = false;
+    let started = false;
+    const DED = { 5: $("dedic"), 19: $("dedic19") };
+    const m = $("music");
+    m.volume = 0.8;
+
+    // Detiene la dedicatoria activa y reanuda la música de fondo si correspondía
+    const pararDedic = () => {
+      if (dd) {
+        try {
+          dd.pause();
+          dd.currentTime = 0;
+        } catch (e) {}
+        dd = null;
+      }
+      if (bgWas && !userMuted) {
+        m.play().catch(() => {});
+      }
+      bgWas = false;
+    };
+
+    Object.values(DED).forEach(a => {
+      a.onended = pararDedic;
+      a.onerror = () => toast("No se pudo cargar la dedicatoria");
+    });
+
+    $("dedic").ontimeupdate = () => {
+      if (dd === $("dedic") && $("dedic").currentTime >= TRAMOS[5].end) {
+        pararDedic();
+      }
+    };
+
+    $("dedic19").ontimeupdate = () => {
+      if (dd === $("dedic19") && $("dedic19").currentTime >= TRAMOS[19].end) {
+        pararDedic();
+      }
+    };
+
+    // Abre el modal correspondiente a un día
+    function abrir(d, g) {
+      const s = SORPRESAS[d] || ["Sorpresa", "…"];
+      $("mf").textContent = d + " DE DICIEMBRE";
+      $("mt").textContent = s[0];
+      $("ms").textContent = s[1];
+      $("mp").textContent = `Para ${NOMBRE}, con cariño`;
+
+      const c = document.querySelector(".card");
+      c.style.animation = "none";
+      c.offsetHeight;
+      c.style.animation = "";
+      c.classList.toggle("foto", d === 5);
+      c.classList.toggle("alta", d === 19);
+
+      pararDedic();
+
+      if (DED[d]) {
+        bgWas = !m.paused;
+        m.pause();
+        dd = DED[d];
+        dd.volume = m.volume;
+        try {
+          dd.currentTime = TRAMOS[d] ? TRAMOS[d].start : 0;
+        } catch (e) {}
+        dd.play().catch(() => {
+          toast("Toca para reproducir la dedicatoria");
+        });
+      }
+
+      $("modal").classList.add("on");
+
+      if (!saved[d]) {
+        saved[d] = 1;
+        try {
+          localStorage.setItem("adv", JSON.stringify(saved));
+        } catch (e) {}
+        if (!g.querySelector("small")) {
+          g.insertAdjacentHTML("beforeend", "<small>Abierto</small>");
+        }
+      }
+    }
+
+    const cerrar = () => {
+      $("modal").classList.remove("on");
+      pararDedic();
+    };
+
+    $("cerrar").onclick = $("volver").onclick = cerrar;
+    $("modal").onclick = e => {
+      if (e.target.id === "modal") cerrar();
+    };
+
+    m.onerror = () => toast("No se pudo cargar la música");
+    m.onplay = m.onpause = () => {
+      if (!dd) {
+        $("mute").textContent = m.paused ? "🔇" : "🔊";
+      }
+    };
+
+    document.addEventListener("click", () => {
+      if (started && !userMuted && m.paused && !dd) {
+        m.play().catch(() => {});
+      }
+    }, true);
+
+    $("vol").oninput = e => {
+      const val = e.target.value / 100;
+      m.volume = val;
+      if (dd) dd.volume = val;
+    };
+
+    $("door").onclick = () => {
+      $("door").classList.add("open");
+      started = true;
+      m.muted = false;
+      m.play().catch(() => {
+        $("mute").textContent = "🔇";
+        toast("Toca el botón 🔊 para activar la música");
+      });
+      $("audio").style.display = "flex";
+      setTimeout(() => {
+        $("intro").style.display = "none";
+        $("cal").style.display = "block";
+        scrollTo(0, 0);
+      }, 650);
+    };
+
+    $("mute").onclick = () => {
+      if (m.paused) {
+        userMuted = false;
+        m.play().catch(() => {});
+      } else {
+        userMuted = true;
+        m.pause();
+      }
+    };
+
+    /* ====== RELOJ PARA EL PRÓXIMO REGALO ====== */
+    const pad = n => String(n).padStart(2, "0");
+
+    function actualizarReloj() {
+      const el = $("countdown");
+      if (!el) return;
+
+      const ahora = new Date();
+      const anio = ahora.getFullYear();
+      const mes = ahora.getMonth(); // 11 = diciembre
+      const dia = ahora.getDate();
+
+      // Si ya es 24 de diciembre o posterior
+      if (mes === 11 && dia >= 24) {
+        el.innerHTML = "<strong>¡Todos los regalos disponibles!</strong> 🎄";
+        return;
+      }
+
+      let objetivo;
+      let diaRegalo;
+
+      if (mes < 11 || (mes === 11 && dia < 3)) {
+        // Antes del 3 de diciembre: apunta al 3 de diciembre a las 00:00:00
+        diaRegalo = 3;
+        objetivo = new Date(anio, 11, 3, 0, 0, 0, 0);
+      } else {
+        // Entre el 3 y el 23 de diciembre: apunta al día siguiente a las 00:00:00
+        diaRegalo = dia + 1;
+        objetivo = new Date(anio, 11, diaRegalo, 0, 0, 0, 0);
+      }
+
+      const diff = Math.max(0, objetivo - ahora);
+      const totalSeg = Math.floor(diff / 1000);
+      const dias = Math.floor(totalSeg / 86400);
+      const horas = Math.floor((totalSeg % 86400) / 3600);
+      const mins = Math.floor((totalSeg % 3600) / 60);
+      const segs = totalSeg % 60;
+
+      const tiempo = dias > 0
+        ? `${dias}d ${pad(horas)}:${pad(mins)}:${pad(segs)}`
+        : `${pad(horas)}:${pad(mins)}:${pad(segs)}`;
+
+      el.innerHTML = `Próximo regalo (${diaRegalo} dic): <strong>${tiempo}</strong>`;
+    }
+
+    actualizarReloj();
+    setInterval(actualizarReloj, 1000);
+  </script>
+</body>
+</html>
